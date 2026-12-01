@@ -56,7 +56,7 @@ public sealed class PredictionStrategy : ISkipStrategy
     private bool Predict((int First, int? Second) rule)
     {
         if (rule.Second is int second)
-            return _yesterday[rule.First] ^ _yesterday[second];
+            return _yesterday[rule.First] != _yesterday[second];
 
         return _yesterday[rule.First];
     }
