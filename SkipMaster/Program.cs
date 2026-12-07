@@ -1,7 +1,28 @@
 using System.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 const int iterations = 10_000;
 if (args.Length == 0)
+{
+    var builder = Host.CreateApplicationBuilder(args);
+
+    builder.Services.AddSingleton<ISkipStrategy, PredictionStrategy>();
+    builder.Services.AddSingleton<StudentHistory>();
+
+    builder.Services.AddSingleton(new Random(Random.Shared.Next()));
+
+    builder.Services.AddSingleton<Semester>();
+
+    builder.Services.AddHostedService<SimulationWorker>();
+    builder.Services.AddHostedService<KeyboardStopService>();
+
+    using IHost host = builder.Build();
+    await host.RunAsync();
+    return 0;
+}
+
+if (args is ["--once"])
 {
     int pleasure = Semester.Run(Random.Shared.Next(), new PredictionStrategy());
     Console.WriteLine($"Удовольствие за семестр: {pleasure}");
@@ -13,7 +34,7 @@ int seed = Random.Shared.Next();
 if (args.Length > 2 || args[0] != "--benchmark" ||
     (args.Length == 2 && !int.TryParse(args[1], out seed)))
 {
-    Console.Error.WriteLine("Использование: SkipMaster [--benchmark [целый сид]]");
+    Console.Error.WriteLine("Использование: SkipMaster [--once | --benchmark [целый сид]]");
     return 1;
 }
 
