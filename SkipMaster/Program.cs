@@ -17,7 +17,7 @@ if (args.Length == 0)
     builder.Services.AddHostedService<SimulationWorker>();
     builder.Services.AddHostedService<KeyboardStopService>();
 
-    using IHost host = builder.Build();
+    IHost host = builder.Build();
     await host.RunAsync();
     return 0;
 }
