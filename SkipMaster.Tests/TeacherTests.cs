@@ -7,7 +7,7 @@ public sealed class TeacherTests
     {
         // Given
         Teacher teacher = new(QuestionRule.CoinFlip, 0, 1);
-        SequenceRandom random = new(0, 1, 0);
+        FixedSequenceRandom random = new(0, 1, 0);
         bool[] yesterday = new bool[Semester.SubjectCount];
 
         // When
@@ -27,7 +27,7 @@ public sealed class TeacherTests
     {
         // Given
         Teacher teacher = new(QuestionRule.CopyYesterday, 0, 1);
-        SequenceRandom random = new();
+        FixedSequenceRandom random = new();
 
         // When
         bool result = teacher.Asks([first, second], random);
@@ -45,7 +45,7 @@ public sealed class TeacherTests
     {
         // Given
         Teacher teacher = new(QuestionRule.ExactlyOneYesterday, 0, 1);
-        SequenceRandom random = new();
+        FixedSequenceRandom random = new();
 
         // When
         bool result = teacher.Asks([first, second], random);

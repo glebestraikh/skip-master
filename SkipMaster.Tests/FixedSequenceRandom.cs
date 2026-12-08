@@ -1,6 +1,6 @@
 namespace SkipMaster.Tests;
 
-internal sealed class SequenceRandom(params int[] values) : Random(0)
+internal sealed class FixedSequenceRandom(params int[] values) : Random(0)
 {
     private readonly Queue<int> _values = new(values);
 

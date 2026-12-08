@@ -21,7 +21,6 @@ public sealed class PredictionStrategyTests
     [InlineData(true)]
     public void ConstantObservationsLeadToTheExpectedDecision(bool asked)
     {
-        // Given: the same observation on every subject and day.
         // When
         bool[] decision = DecideAfterLearning((_, _) => asked);
 
@@ -32,11 +31,10 @@ public sealed class PredictionStrategyTests
     [Fact]
     public void MixedHistoryGivesDifferentDecisionsForAllSixSubjects()
     {
-        // Given: calculus always asks; linear algebra and physics copy its previous day.
         // When
         bool[] decision = DecideAfterLearning((day, subject) =>
             subject == Subject.Calculus ||
-            (day > 1 && subject is (Subject.LinearAlgebra or Subject.Physics)));
+            (day > 1 && subject is Subject.LinearAlgebra or Subject.Physics));
 
         // Then
         Assert.Equal([true, true, false, false, true, false], decision);

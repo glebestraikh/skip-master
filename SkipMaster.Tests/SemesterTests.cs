@@ -11,7 +11,7 @@ public sealed class SemesterTests
         bool attends, bool asked, int expectedPleasure, bool expectedExpulsion)
     {
         // Given
-        SequenceRandom random = CreateRandom(asked ? 1 : 0);
+        FixedSequenceRandom random = CreateRandom(asked ? 1 : 0);
         StudentHistory history = new();
         Semester semester = new(random, new FixedStrategy(_ => attends), history);
 
@@ -22,7 +22,7 @@ public sealed class SemesterTests
         Assert.Equal(expectedPleasure, semester.Pleasure);
         Assert.Equal(expectedExpulsion, semester.IsExpelled);
         Assert.Equal(attends, history.Attended(1, Subject.Calculus));
-        Assert.Equal(attends ? (bool?)asked : null, history.WasAsked(1, Subject.Calculus));
+        Assert.Equal(attends ? asked : null, history.WasAsked(1, Subject.Calculus));
         random.AssertExhausted();
     }
 
@@ -30,7 +30,7 @@ public sealed class SemesterTests
     public void CopyRuleReadsPreviousDayEvenAfterTheSourceChangesToday()
     {
         // Given
-        SequenceRandom random = CreateRandom(1, 0, 1);
+        FixedSequenceRandom random = CreateRandom(1, 0, 1);
         StudentHistory history = new();
         Semester semester = new(random, new FixedStrategy(_ => true), history);
 
@@ -53,7 +53,7 @@ public sealed class SemesterTests
     public void ExpulsionErasesAccumulatedPleasureAndPreventsAnotherDay()
     {
         // Given
-        SequenceRandom random = CreateRandom(0, 1);
+        FixedSequenceRandom random = CreateRandom(0, 1);
         StudentHistory history = new();
         List<int> decisions = [];
         Semester semester = new(random, new FixedStrategy(day =>
@@ -79,9 +79,8 @@ public sealed class SemesterTests
         random.AssertExhausted();
     }
 
-    private static SequenceRandom CreateRandom(params int[] coinFlips)
+    private static FixedSequenceRandom CreateRandom(params int[] coinFlips)
     {
-        // Calculus flips a coin. The other five teachers copy yesterday's calculus.
         List<int> draws = [(int)QuestionRule.CoinFlip, 0, 1];
         for (int subject = 1; subject < Semester.SubjectCount; subject++)
         {
@@ -89,7 +88,7 @@ public sealed class SemesterTests
         }
 
         draws.AddRange(coinFlips);
-        return new SequenceRandom(draws.ToArray());
+        return new FixedSequenceRandom(draws.ToArray());
     }
 
     private sealed class FixedStrategy(Func<int, bool> attendsCalculus) : ISkipStrategy
