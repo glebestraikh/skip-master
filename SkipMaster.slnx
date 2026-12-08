@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SkipMaster.Strategy/SkipMaster.Strategy.csproj" />
+  <Project Path="SkipMaster.Tests/SkipMaster.Tests.csproj" />
+  <Project Path="SkipMaster/SkipMaster.csproj" />
+</Solution>
