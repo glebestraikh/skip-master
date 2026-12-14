@@ -11,7 +11,6 @@ public sealed class QuestionQueue(QueueDbContext db, TimeProvider clock)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(batchSize, 1);
 
-        // При первом запуске преподаватель может ещё создавать очередь.
         bool ready = await db.Database.SqlQueryRaw<bool>(
             "SELECT to_regclass('queue.queue_messages') IS NOT NULL AS \"Value\"").SingleAsync(cancellationToken);
         if (!ready)

@@ -28,7 +28,6 @@ public sealed class HistoryRepository(HistoryDbContext db)
         catch (DbUpdateException exception) when (
             exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            // При повторной доставке сохраняем первую запись.
         }
 
         db.ChangeTracker.Clear();
