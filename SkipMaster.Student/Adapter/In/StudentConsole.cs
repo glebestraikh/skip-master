@@ -37,7 +37,7 @@ internal sealed class StudentConsole(
             : null;
 
         StudentRunResult result = await semester.RunAsync(
-            session.Id, strategy, teacherUrls, SemesterInfo.Days, PrintDay, token, timer);
+            session.Id, strategy, teacherUrls, PrintDay, token, timer);
 
         double average = result.EndDay == 0 ? 0 : (double)result.Pleasure / result.EndDay;
         Console.WriteLine(
