@@ -9,15 +9,24 @@ internal sealed class StudentConsole(
     SemesterService semester,
     ISkipStrategy strategy)
 {
-    public async Task<StudentRunResult?> RunSemesterAsync(StudentOptions options, CancellationToken token)
+    public async Task<StudentRunResult?> RunSemesterAsync(
+        StudentOptions options, IReadOnlyList<string> teacherUrls, CancellationToken token)
     {
-        SemesterSession? session = options.Mode == RunMode.Continue
-            ? await repository.FindUnfinishedAsync(token)
-            : await semester.StartNewAsync(options.Seed ?? Random.Shared.Next(), options.TeacherUrls, token);
-
-        if (session is null)
+        SemesterSession? session;
+        if (options.Mode == RunMode.Continue)
         {
-            return null;
+            session = options.SessionId is int id
+                ? await repository.FindAsync(id, token)
+                : await repository.FindUnfinishedAsync(token);
+
+            if (session is null || session.IsFinished)
+            {
+                return null;
+            }
+        }
+        else
+        {
+            session = await semester.StartNewAsync(Random.Shared.Next(), teacherUrls, token);
         }
 
         Console.WriteLine(
@@ -28,7 +37,7 @@ internal sealed class StudentConsole(
             : null;
 
         StudentRunResult result = await semester.RunAsync(
-            session.Id, strategy, options.TeacherUrls, options.Days, PrintDay, token, timer);
+            session.Id, strategy, teacherUrls, SemesterInfo.Days, PrintDay, token, timer);
 
         double average = result.EndDay == 0 ? 0 : (double)result.Pleasure / result.EndDay;
         Console.WriteLine(
@@ -38,25 +47,19 @@ internal sealed class StudentConsole(
 
     public async Task PrintSessionsAsync(CancellationToken cancellationToken)
     {
-        IReadOnlyList<SemesterSession> sessions = await repository.ListAsync(
-            limit: 20,
-            cancellationToken);
+        IReadOnlyList<SemesterSession> sessions = await repository.ListUnfinishedAsync(cancellationToken);
 
         if (sessions.Count == 0)
         {
-            Console.WriteLine("Сохранённых сессий нет.");
+            Console.WriteLine("Незавершённых семестров нет.");
             return;
         }
 
         foreach (SemesterSession session in sessions)
         {
-            string status = session.IsExpelled
-                ? "отчислен"
-                : session.IsFinished ? "завершён" : "в процессе";
-
             Console.WriteLine(
                 $"Сессия {session.Id}: день {session.LastDay}/{SemesterInfo.Days}, " +
-                $"удовольствие {session.Pleasure}, {status}.");
+                $"удовольствие {session.Pleasure}.");
         }
     }
 

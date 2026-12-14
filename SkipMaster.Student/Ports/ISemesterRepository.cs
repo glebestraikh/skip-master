@@ -8,7 +8,7 @@ public interface ISemesterRepository
 
     Task<SemesterSession?> FindUnfinishedAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<SemesterSession>> ListAsync(int limit, CancellationToken cancellationToken);
+    Task<IReadOnlyList<SemesterSession>> ListUnfinishedAsync(CancellationToken cancellationToken);
 
     Task<int> CreateAsync(int seed, CancellationToken cancellationToken);
 
