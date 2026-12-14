@@ -15,7 +15,9 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <ProjectReference Include="../SkipMaster/SkipMaster.csproj" />
+    <ProjectReference Include="../SkipMaster.Student/SkipMaster.Student.csproj" />
+    <ProjectReference Include="../SkipMaster.Professor/SkipMaster.Professor.csproj" />
+    <ProjectReference Include="../SkipMaster.History/SkipMaster.History.csproj" />
   </ItemGroup>
 
 </Project>
