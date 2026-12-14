@@ -10,8 +10,5 @@ internal sealed class DaySubjectConfiguration : IEntityTypeConfiguration<DaySubj
     {
         builder.ToTable("day_subjects", "simulation");
         builder.HasKey(subject => new { subject.SessionId, subject.Day, subject.Subject });
-        builder.Property(subject => subject.Subject).HasConversion<int>();
-        builder.Property(subject => subject.Attended).IsRequired();
-        builder.Property(subject => subject.Asked).IsRequired();
     }
 }

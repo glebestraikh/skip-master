@@ -16,12 +16,32 @@ public sealed class PredictionStrategy : ISkipStrategy
         {
             Array.Clear(_yesterday);
 
+            List<(int First, int? Second)> rules = [];
+            for (int first = 0; first < SubjectCount; first++)
+            {
+                rules.Add((first, null));
+                for (int second = first + 1; second < SubjectCount; second++)
+                {
+                    rules.Add((first, second));
+                }
+            }
+
             for (int subject = 0; subject < SubjectCount; subject++)
-                _rules[subject] = CreateRules();
+            {
+                _rules[subject] = new(rules);
+            }
         }
         else
         {
-            Learn(day - 1, history);
+            bool[] observed = new bool[SubjectCount];
+            for (int subject = 0; subject < SubjectCount; subject++)
+            {
+                bool asked = history.WasAsked(day - 1, (Subject)subject) ?? false;
+                observed[subject] = asked;
+                _rules[subject].RemoveAll(rule => Predict(rule) != asked);
+            }
+
+            observed.CopyTo(_yesterday, 0);
         }
 
         bool[] attend = new bool[SubjectCount];
@@ -31,26 +51,10 @@ public sealed class PredictionStrategy : ISkipStrategy
             attend[subject] =
                 day <= LearningDays ||
                 _rules[subject].Count == 0 ||
-                _rules[subject].Any(rule => Predict(rule));
+                _rules[subject].Any(Predict);
         }
 
         return attend;
-    }
-
-    private void Learn(int day, IReadOnlyStudentHistory history)
-    {
-        bool[] observed = new bool[SubjectCount];
-
-        for (int subject = 0; subject < SubjectCount; subject++)
-        {
-            observed[subject] =
-                history.WasAsked(day, (Subject)subject) ?? false;
-
-            _rules[subject].RemoveAll(
-                rule => Predict(rule) != observed[subject]);
-        }
-
-        observed.CopyTo(_yesterday, 0);
     }
 
     private bool Predict((int First, int? Second) rule)
@@ -59,20 +63,5 @@ public sealed class PredictionStrategy : ISkipStrategy
             return _yesterday[rule.First] != _yesterday[second];
 
         return _yesterday[rule.First];
-    }
-
-    private static List<(int First, int? Second)> CreateRules()
-    {
-        List<(int First, int? Second)> rules = [];
-
-        for (int first = 0; first < SubjectCount; first++)
-        {
-            rules.Add((first, null));
-
-            for (int second = first + 1; second < SubjectCount; second++)
-                rules.Add((first, second));
-        }
-
-        return rules;
     }
 }

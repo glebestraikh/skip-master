@@ -10,9 +10,6 @@ internal sealed class SemesterDayConfiguration : IEntityTypeConfiguration<Semest
     {
         builder.ToTable("semester_days", "simulation");
         builder.HasKey(day => new { day.SessionId, day.Day });
-        builder.Property(day => day.Pleasure).IsRequired();
-        builder.Property(day => day.IsExpelled).IsRequired();
-        builder.Property(day => day.CompletedAtUtc).IsRequired();
 
         builder
             .HasMany(day => day.Subjects)

@@ -12,12 +12,6 @@ internal sealed class SemesterSessionConfiguration
         builder.ToTable("semester_sessions", "simulation");
         builder.HasKey(session => session.Id);
         builder.Property(session => session.Id).UseIdentityByDefaultColumn();
-        builder.Property(session => session.Seed).IsRequired();
-        builder.Property(session => session.LastDay).IsRequired();
-        builder.Property(session => session.Pleasure).IsRequired();
-        builder.Property(session => session.IsExpelled).IsRequired();
-        builder.Property(session => session.CreatedAtUtc).IsRequired();
-        builder.Property(session => session.UpdatedAtUtc).IsRequired();
 
         builder.HasIndex(session => new { session.IsExpelled, session.Id });
 
