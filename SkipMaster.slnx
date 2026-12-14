@@ -1,6 +1,5 @@
 <Solution>
   <Project Path="SkipMaster.Strategy/SkipMaster.Strategy.csproj" />
-  <Project Path="SkipMaster.Shared/SkipMaster.Shared.csproj" />
   <Project Path="SkipMaster.History/SkipMaster.History.csproj" />
   <Project Path="SkipMaster.Professor/SkipMaster.Professor.csproj" />
   <Project Path="SkipMaster.Student/SkipMaster.Student.csproj" />
