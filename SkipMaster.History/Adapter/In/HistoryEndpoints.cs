@@ -11,14 +11,14 @@ internal static class HistoryEndpoints
     {
         RouteGroupBuilder group = endpoints.MapGroup("/api/history");
 
-        group.MapGet("/{sessionId:int}/days/{day:int}/subjects/{subject}", GetEntryAsync);
+        group.MapGet("/{sessionId:int}/days/{day:int}/subjects/{subject}", WaitForEntryAsync);
         group.MapGet("/{sessionId:int}/days/{day:int}", GetDayAsync);
         group.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
         return endpoints;
     }
 
-    private static async Task<IResult> GetEntryAsync(
+    private static async Task<IResult> WaitForEntryAsync(
         int sessionId,
         int day,
         string subject,
@@ -37,7 +37,7 @@ internal static class HistoryEndpoints
 
         try
         {
-            HistoryEntry entry = await history.GetEntryAsync(
+            HistoryEntry entry = await history.WaitForEntryAsync(
                 sessionId,
                 day,
                 parsedSubject,

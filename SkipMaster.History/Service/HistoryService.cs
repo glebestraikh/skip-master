@@ -1,15 +1,15 @@
 using SkipMaster.History.Exceptions;
 using SkipMaster.History.Model;
-using SkipMaster.History.Ports;
+using SkipMaster.History.Adapter.Out.Repository;
 
 namespace SkipMaster.History.Service;
 
 public sealed class HistoryService(
-    IHistoryStore store,
-    IQuestionQueue queue,
+    HistoryRepository repository,
+    QuestionQueue queue,
     TimeProvider clock)
 {
-    public async Task<HistoryEntry> GetEntryAsync(
+    public async Task<HistoryEntry> WaitForEntryAsync(
         int sessionId,
         int day,
         Subject subject,
@@ -18,10 +18,10 @@ public sealed class HistoryService(
     {
         DateTime deadline = clock.GetUtcNow().UtcDateTime + timeout;
 
-        // Запись из очереди может прийти позже запроса. До таймаута ждём её появления.
+
         while (true)
         {
-            HistoryEntry? entry = await store.FindAsync(
+            HistoryEntry? entry = await repository.FindEntryAsync(
                 sessionId,
                 day,
                 subject,
@@ -45,9 +45,9 @@ public sealed class HistoryService(
         int sessionId,
         int day,
         CancellationToken cancellationToken) =>
-        store.FindDayAsync(sessionId, day, cancellationToken);
+        repository.FindDayAsync(sessionId, day, cancellationToken);
 
-    public async Task<int> ProcessPendingAsync(
+    public async Task<int> ProcessQueueAsync(
         int batchSize,
         CancellationToken cancellationToken)
     {
@@ -64,7 +64,7 @@ public sealed class HistoryService(
                 message.Asked,
                 clock.GetUtcNow().UtcDateTime);
 
-            await store.AppendAsync(entry, cancellationToken);
+            await repository.SaveEntryAsync(entry, cancellationToken);
             await queue.MarkProcessedAsync(message.Id, cancellationToken);
         }
 

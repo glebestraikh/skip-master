@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 using SkipMaster.History.Adapter.In;
 using SkipMaster.History.Adapter.Out.Queue;
 using SkipMaster.History.Adapter.Out.Repository;
-using SkipMaster.History.Ports;
 using SkipMaster.History.Service;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(
@@ -21,10 +20,10 @@ string queueConnection = builder.Configuration.GetConnectionString("Queue")
     ?? throw new InvalidOperationException("Укажите ConnectionStrings__Queue.");
 builder.Services.AddDbContext<QueueDbContext>(options => options.UseNpgsql(queueConnection));
 builder.Services.AddScoped<HistoryService>();
-builder.Services.AddScoped<IHistoryStore, EfHistoryStore>();
-builder.Services.AddScoped<IQuestionQueue, EfQuestionQueue>();
+builder.Services.AddScoped<HistoryRepository>();
+builder.Services.AddScoped<QuestionQueue>();
 builder.Services.Configure<HistoryQueueOptions>(builder.Configuration.GetSection("HistoryQueue"));
-builder.Services.AddHostedService<HistoryQueueConsumer>();
+builder.Services.AddHostedService<HistoryQueueWorker>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 

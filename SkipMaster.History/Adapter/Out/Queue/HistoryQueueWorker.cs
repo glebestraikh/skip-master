@@ -6,10 +6,10 @@ using SkipMaster.History.Service;
 
 namespace SkipMaster.History.Adapter.Out.Queue;
 
-public sealed class HistoryQueueConsumer(
+public sealed class HistoryQueueWorker(
     IServiceScopeFactory scopeFactory,
     IOptions<HistoryQueueOptions> options,
-    ILogger<HistoryQueueConsumer> logger)
+    ILogger<HistoryQueueWorker> logger)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -26,7 +26,7 @@ public sealed class HistoryQueueConsumer(
             {
                 await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
                 HistoryService history = scope.ServiceProvider.GetRequiredService<HistoryService>();
-                int processed = await history.ProcessPendingAsync(options.Value.BatchSize, stoppingToken);
+                int processed = await history.ProcessQueueAsync(options.Value.BatchSize, stoppingToken);
                 if (processed > 0)
                 {
                     continue;

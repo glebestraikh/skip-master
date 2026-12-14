@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using SkipMaster.History.Model;
-using SkipMaster.History.Ports;
 
 namespace SkipMaster.History.Adapter.Out.Repository;
 
-public sealed class EfQuestionQueue(QueueDbContext db, TimeProvider clock) : IQuestionQueue
+public sealed class QuestionQueue(QueueDbContext db, TimeProvider clock)
 {
     public async Task<IReadOnlyList<QueueMessage>> ReadPendingAsync(
         int batchSize,

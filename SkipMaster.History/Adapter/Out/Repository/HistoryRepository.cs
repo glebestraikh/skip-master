@@ -1,13 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SkipMaster.History.Model;
-using SkipMaster.History.Ports;
 
 namespace SkipMaster.History.Adapter.Out.Repository;
 
-public sealed class EfHistoryStore(HistoryDbContext db) : IHistoryStore
+public sealed class HistoryRepository(HistoryDbContext db)
 {
-    public Task<HistoryEntry?> FindAsync(int sessionId, int day, Subject subject, CancellationToken cancellationToken) =>
+    public Task<HistoryEntry?> FindEntryAsync(int sessionId, int day, Subject subject, CancellationToken cancellationToken) =>
         db.HistoryEntries.AsNoTracking().FirstOrDefaultAsync(
             entry => entry.SessionId == sessionId && entry.Day == day && entry.Subject == subject,
             cancellationToken);
@@ -18,7 +17,7 @@ public sealed class EfHistoryStore(HistoryDbContext db) : IHistoryStore
             .OrderBy(entry => entry.Subject)
             .ToListAsync(cancellationToken);
 
-    public async Task AppendAsync(HistoryEntry entry, CancellationToken cancellationToken)
+    public async Task SaveEntryAsync(HistoryEntry entry, CancellationToken cancellationToken)
     {
         db.HistoryEntries.Add(entry);
 
