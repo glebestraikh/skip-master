@@ -1,6 +1,6 @@
 namespace SkipMaster.Professor.Service;
 
-public sealed class TeacherOptions
+public sealed class ProfessorOptions
 {
     public required Subject Subject { get; init; }
 

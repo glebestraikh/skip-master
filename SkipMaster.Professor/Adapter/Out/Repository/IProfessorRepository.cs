@@ -2,7 +2,7 @@ using SkipMaster.Professor.Model;
 
 namespace SkipMaster.Professor.Adapter.Out.Repository;
 
-public interface ITeacherRepository
+public interface IProfessorRepository
 {
     Task<TeacherRule?> FindRuleAsync(int sessionId, Subject subject, CancellationToken cancellationToken);
     Task SaveRuleAsync(int sessionId, Subject subject, TeacherRule rule, CancellationToken cancellationToken);
