@@ -14,16 +14,24 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(
 
 string connection = builder.Configuration.GetConnectionString("History")
     ?? throw new InvalidOperationException("Укажите ConnectionStrings__History.");
+
 builder.Services.AddDbContext<HistoryDbContext>(options => options.UseNpgsql(connection));
+
 builder.Services.AddSingleton(TimeProvider.System);
+
 string queueConnection = builder.Configuration.GetConnectionString("Queue")
     ?? throw new InvalidOperationException("Укажите ConnectionStrings__Queue.");
+
 builder.Services.AddDbContext<QueueDbContext>(options => options.UseNpgsql(queueConnection));
+
 builder.Services.AddScoped<HistoryService>();
 builder.Services.AddScoped<HistoryRepository>();
 builder.Services.AddScoped<QuestionQueue>();
+
 builder.Services.Configure<HistoryQueueOptions>(builder.Configuration.GetSection("HistoryQueue"));
+
 builder.Services.AddHostedService<HistoryQueueWorker>();
+
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
