@@ -1,8 +1,8 @@
-namespace SkipMaster.Professor.Ports;
+namespace SkipMaster.Professor.Adapter.Out.Http;
 
 public interface IHistoryClient
 {
-    Task<bool> GetAskedAsync(
+    Task<bool> WasAskedAsync(
         int sessionId,
         int day,
         Subject subject,

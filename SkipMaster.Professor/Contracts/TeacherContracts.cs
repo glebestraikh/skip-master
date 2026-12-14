@@ -4,8 +4,7 @@ public sealed record AskTeacherRequest(
     int SessionId,
     int Day,
     Subject Subject,
-    bool Attends,
-    int? Seed = null);
+    bool Attends);
 
 public sealed record AskTeacherResponse(bool Asked);
 

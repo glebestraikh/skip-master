@@ -14,15 +14,4 @@ public static class TeacherRuleFactory
 
         return new TeacherRule(rule, (Subject)firstSubject, (Subject)secondSubject);
     }
-
-    public static TeacherRule CreateForSubject(int seed, Subject subject)
-    {
-        Random random = new(seed);
-        for (int index = 0; index < (int)subject; index++)
-        {
-            Create(random);
-        }
-
-        return Create(random) with { Seed = seed };
-    }
 }
