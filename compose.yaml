@@ -112,5 +112,16 @@ services:
       english:
         condition: service_healthy
 
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      target: tests
+    environment:
+      SKIPMASTER_TEST_POSTGRES: Host=db;Database=postgres;Username=postgres;Password=skipmaster_admin_dev;GSS Encryption Mode=Disable
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   postgres-data:

@@ -19,3 +19,8 @@ docker compose run --rm student --continue
 
 docker compose down
 
+тесты
+
+docker compose run --rm --build tests --filter 'FullyQualifiedName~SkipMaster.Tests.Integration'
+
+
