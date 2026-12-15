@@ -22,5 +22,7 @@ docker compose down
 Интеграционные тесты 
 docker compose run --rm --build tests --filter 'FullyQualifiedName~SkipMaster.Tests.Integration'
 
+очистка бд интграциооных 
+docker compose --profile tests stop test-db
 
 
