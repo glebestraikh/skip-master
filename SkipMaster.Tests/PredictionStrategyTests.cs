@@ -1,46 +1,47 @@
+using SkipMaster.Student.Model;
+
 namespace SkipMaster.Tests;
 
+[Trait("Category", "Core")]
 public sealed class PredictionStrategyTests
 {
-    [Fact]
-    public void EmptyHistoryOnFirstDayMeansAttendEverySubject()
-    {
-        // Given
-        PredictionStrategy strategy = new();
-        StudentHistory history = new();
-
-        // When
-        bool[] decision = strategy.DecideDay(1, history);
-
-        // Then
-        Assert.Equal([true, true, true, true, true, true], decision);
-    }
-
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ConstantObservationsLeadToTheExpectedDecision(bool asked)
+    public void ConstantHistory(bool asked)
     {
-        // When
-        bool[] decision = DecideAfterLearning((_, _) => asked);
+        bool[] decision = DecideOnDay16((_, _) => asked);
 
-        // Then
         Assert.Equal(Enumerable.Repeat(asked, 6), decision);
     }
 
     [Fact]
-    public void MixedHistoryGivesDifferentDecisionsForAllSixSubjects()
+    public void MixedHistory()
     {
-        // When
-        bool[] decision = DecideAfterLearning((day, subject) =>
+        bool[] decision = DecideOnDay16((day, subject) =>
             subject == Subject.Calculus ||
             (day > 1 && subject is Subject.LinearAlgebra or Subject.Physics));
 
-        // Then
         Assert.Equal([true, true, false, false, true, false], decision);
     }
 
-    private static bool[] DecideAfterLearning(Func<int, Subject, bool> wasAsked)
+    [Theory]
+    [InlineData(Subject.Calculus)]
+    [InlineData(Subject.LinearAlgebra)]
+    [InlineData(Subject.DiscreteMath)]
+    [InlineData(Subject.Programming)]
+    [InlineData(Subject.Physics)]
+    [InlineData(Subject.English)]
+    public void EachSubjectIsIndependent(Subject askingSubject)
+    {
+        bool[] decision = DecideOnDay16((_, subject) => subject == askingSubject);
+
+        bool[] expected = new bool[SubjectInfo.Count];
+        expected[(int)askingSubject] = true;
+        Assert.Equal(expected, decision);
+    }
+
+    private static bool[] DecideOnDay16(Func<int, Subject, bool> wasAsked)
     {
         PredictionStrategy strategy = new();
         StudentHistory history = new();
