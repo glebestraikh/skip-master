@@ -14,10 +14,8 @@
 docker compose up -d --build --wait
 docker compose run --rm --build student
 
-docker compose run --rm student --list
-docker compose run --rm student --continue
-
-docker compose down
+docker compose down или 
+docker compose --profile tests down
 
 Интеграционные тесты 
 docker compose run --rm --build tests --filter 'FullyQualifiedName~SkipMaster.Tests.Integration'
@@ -26,3 +24,15 @@ docker compose run --rm --build tests --filter 'FullyQualifiedName~SkipMaster.Te
 docker compose --profile tests stop test-db
 
 
+тест
+docker compose run --rm --build student
+
+docker compose run --rm student --list
+
+docker compose run --rm student --continue 3
+
+docker compose run --rm --no-deps student --help
+
+docker compose run --rm --no-deps student --once --seed 42
+
+docker compose run --rm --build student --new
