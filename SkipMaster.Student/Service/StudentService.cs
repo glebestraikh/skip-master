@@ -57,14 +57,15 @@ public sealed class StudentService(
         ISkipStrategy strategy,
         Action<DayResult>? onDayCompleted,
         CancellationToken cancellationToken,
-        PeriodicTimer? timer = null)
+        PeriodicTimer? timer = null,
+        bool continuous = false)
     {
         ArgumentNullException.ThrowIfNull(strategy);
 
         SemesterSession session = await repository.FindAsync(sessionId, cancellationToken)
             ?? throw new SessionNotFoundException(sessionId);
 
-        if (session.IsFinished)
+        if (session.IsExpelled || (!continuous && session.IsFinished))
         {
             return new StudentRunResult(session.LastDay, session.LastDay, session.Pleasure, session.IsExpelled);
         }
@@ -73,7 +74,7 @@ public sealed class StudentService(
         history.Replay(strategy);
 
         int startDay = session.LastDay;
-        while (!session.IsFinished)
+        while (!session.IsExpelled && (continuous || !session.IsFinished))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (timer is not null && !await timer.WaitForNextTickAsync(cancellationToken))

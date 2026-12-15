@@ -20,36 +20,28 @@ internal sealed class StudentConsole(
 
         try
         {
-            do
+            await using var scope = scopeFactory.CreateAsyncScope();
+            StudentService student = scope.ServiceProvider.GetRequiredService<StudentService>();
+
+            if (options.Mode == RunMode.List)
             {
-                await using var scope = scopeFactory.CreateAsyncScope();
-                StudentService student = scope.ServiceProvider.GetRequiredService<StudentService>();
-
-                if (options.Mode == RunMode.List)
-                {
-                    PrintSessions(await student.ListUnfinishedAsync(stoppingToken));
-                    return;
-                }
-
-                SemesterSession? session = options.Mode == RunMode.Continue
-                    ? await student.ResumeSemesterAsync(options.SessionId, stoppingToken)
-                    : await student.StartSemesterAsync(stoppingToken);
-
-                if (session is null)
-                {
-                    Console.Error.WriteLine("Семестр не найден или завершён. Посмотрите --list или начните новый с --new.");
-                    Environment.ExitCode = 1;
-                    return;
-                }
-
-                ISkipStrategy strategy = scope.ServiceProvider.GetRequiredService<ISkipStrategy>();
-                StudentRunResult result = await RunSemesterAsync(student, session, strategy, stoppingToken);
-                if (result.IsExpelled)
-                {
-                    return;
-                }
+                PrintSessions(await student.ListUnfinishedAsync(stoppingToken));
+                return;
             }
-            while (continuous && !stoppingToken.IsCancellationRequested);
+
+            SemesterSession? session = options.Mode == RunMode.Continue
+                ? await student.ResumeSemesterAsync(options.SessionId, stoppingToken)
+                : await student.StartSemesterAsync(stoppingToken);
+
+            if (session is null)
+            {
+                Console.Error.WriteLine("Семестр не найден или завершён. Посмотрите --list или начните новый с --new.");
+                Environment.ExitCode = 1;
+                return;
+            }
+
+            ISkipStrategy strategy = scope.ServiceProvider.GetRequiredService<ISkipStrategy>();
+            await RunSemesterAsync(student, session, strategy, stoppingToken);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
@@ -66,7 +58,7 @@ internal sealed class StudentConsole(
         }
     }
 
-    private async Task<StudentRunResult> RunSemesterAsync(
+    private async Task RunSemesterAsync(
         StudentService student, SemesterSession session, ISkipStrategy strategy, CancellationToken token)
     {
         Console.WriteLine(
@@ -77,12 +69,11 @@ internal sealed class StudentConsole(
             : null;
 
         StudentRunResult result = await student.RunSemesterAsync(
-            session.Id, strategy, PrintDay, token, timer);
+            session.Id, strategy, PrintDay, token, timer, continuous: options.Mode == RunMode.Continuous);
 
         double average = result.EndDay == 0 ? 0 : (double)result.Pleasure / result.EndDay;
         Console.WriteLine(
             $"Итог: удовольствие {result.Pleasure}, среднее в день {average:F2}, дней {result.EndDay}.");
-        return result;
     }
 
     private static void PrintSessions(IReadOnlyList<SemesterSession> sessions)

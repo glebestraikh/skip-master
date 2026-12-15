@@ -13,8 +13,6 @@ public sealed class ProfessorService(
     Random random,
     TimeProvider clock)
 {
-    private const int SemesterDays = 100;
-
     public async Task InitializeSessionAsync(int sessionId, CancellationToken cancellationToken)
     {
         TeacherRule? existing = await repository.FindRuleAsync(sessionId, options.Subject, cancellationToken);
@@ -36,7 +34,7 @@ public sealed class ProfessorService(
             throw new TeacherSubjectMismatchException(options.Subject, request.Subject);
         }
 
-        if (request.Day is < 1 or > SemesterDays)
+        if (request.Day < 1)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(request),
