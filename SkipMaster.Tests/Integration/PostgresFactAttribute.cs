@@ -4,10 +4,9 @@ public sealed class PostgresFactAttribute : FactAttribute
 {
     public PostgresFactAttribute()
     {
-        if (string.IsNullOrWhiteSpace(
-            Environment.GetEnvironmentVariable("SKIPMASTER_TEST_POSTGRES")))
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SKIPMASTER_TEST_POSTGRES")))
         {
-            Skip = "Задайте SKIPMASTER_TEST_POSTGRES, чтобы запустить интеграционные тесты.";
+            Skip = "Интеграционные тесты запускаются через Docker Compose.";
         }
     }
 }

@@ -112,15 +112,28 @@ services:
       english:
         condition: service_healthy
 
+  test-db:
+    profiles: ["tests"]
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: skipmaster_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
   tests:
     profiles: ["tests"]
     build:
       context: .
       target: tests
     environment:
-      SKIPMASTER_TEST_POSTGRES: Host=db;Database=postgres;Username=postgres;Password=skipmaster_admin_dev;GSS Encryption Mode=Disable
+      SKIPMASTER_TEST_POSTGRES: Host=test-db;Database=postgres;Username=postgres;Password=skipmaster_test;GSS Encryption Mode=Disable
     depends_on:
-      db:
+      test-db:
         condition: service_healthy
 
 volumes:

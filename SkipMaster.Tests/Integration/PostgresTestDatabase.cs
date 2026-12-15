@@ -14,7 +14,7 @@ internal sealed class PostgresTestDatabase : IAsyncDisposable
     public async Task InitializeAsync()
     {
         _adminConnectionString = Environment.GetEnvironmentVariable("SKIPMASTER_TEST_POSTGRES")
-            ?? throw new InvalidOperationException("Не задана переменная SKIPMASTER_TEST_POSTGRES.");
+            ?? throw new InvalidOperationException("Запустите интеграционные тесты через Docker Compose.");
 
         await using var connection = new NpgsqlConnection(_adminConnectionString);
         await connection.OpenAsync();
