@@ -9,3 +9,13 @@
 Цель — набрать как можно больше удовольствия за семестр и избежать отчисления.
 
 Приложение сохраняет ход семестра в PostgreSQL. Студент общается с преподавателями по HTTP, а результаты вопросов передаются в сервис истории через очередь.
+
+
+docker compose up -d --build --wait
+docker compose run --rm --build student
+
+docker compose run --rm student --list
+docker compose run --rm student --continue
+
+docker compose down
+

@@ -1,0 +1,116 @@
+x-app-ready: &app-ready
+  test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+  interval: 2s
+  timeout: 2s
+  retries: 30
+
+x-professor: &professor
+  image: skipmaster-professor:local
+  environment:
+    ASPNETCORE_URLS: http://+:8080
+    ConnectionStrings__Professor: Host=db;Database=skipmaster_professor;Username=skipmaster_professor;Password=skipmaster_dev;GSS Encryption Mode=Disable
+    History__BaseUrl: http://history:8080
+  depends_on:
+    db:
+      condition: service_healthy
+  healthcheck: *app-ready
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: skipmaster_admin_dev
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-skipmaster.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  history:
+    build:
+      context: .
+      args:
+        PROJECT: SkipMaster.History
+    entrypoint: ["dotnet", "SkipMaster.History.dll"]
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__History: Host=db;Database=skipmaster_history;Username=skipmaster_history;Password=skipmaster_dev;GSS Encryption Mode=Disable
+      ConnectionStrings__Queue: Host=db;Database=skipmaster_professor;Username=skipmaster_queue;Password=skipmaster_dev;GSS Encryption Mode=Disable
+    depends_on:
+      db:
+        condition: service_healthy
+      calculus:
+        condition: service_healthy
+    healthcheck: *app-ready
+
+  calculus:
+    <<: *professor
+    build:
+      context: .
+      args:
+        PROJECT: SkipMaster.Professor
+    entrypoint: ["dotnet", "SkipMaster.Professor.dll", "--subject", "Calculus"]
+
+  linear-algebra:
+    <<: *professor
+    pull_policy: never
+    entrypoint: ["dotnet", "SkipMaster.Professor.dll", "--subject", "LinearAlgebra"]
+
+  discrete-math:
+    <<: *professor
+    pull_policy: never
+    entrypoint: ["dotnet", "SkipMaster.Professor.dll", "--subject", "DiscreteMath"]
+
+  programming:
+    <<: *professor
+    pull_policy: never
+    entrypoint: ["dotnet", "SkipMaster.Professor.dll", "--subject", "Programming"]
+
+  physics:
+    <<: *professor
+    pull_policy: never
+    entrypoint: ["dotnet", "SkipMaster.Professor.dll", "--subject", "Physics"]
+
+  english:
+    <<: *professor
+    pull_policy: never
+    entrypoint: ["dotnet", "SkipMaster.Professor.dll", "--subject", "English"]
+
+  student:
+    profiles: ["student"]
+    build:
+      context: .
+      args:
+        PROJECT: SkipMaster.Student
+    entrypoint: ["dotnet", "SkipMaster.Student.dll"]
+    stdin_open: true
+    tty: true
+    environment:
+      ConnectionStrings__Student: Host=db;Database=skipmaster_student;Username=skipmaster_student;Password=skipmaster_dev;GSS Encryption Mode=Disable
+      TeacherUrls__0: http://calculus:8080
+      TeacherUrls__1: http://linear-algebra:8080
+      TeacherUrls__2: http://discrete-math:8080
+      TeacherUrls__3: http://programming:8080
+      TeacherUrls__4: http://physics:8080
+      TeacherUrls__5: http://english:8080
+    depends_on:
+      history:
+        condition: service_healthy
+      calculus:
+        condition: service_healthy
+      linear-algebra:
+        condition: service_healthy
+      discrete-math:
+        condition: service_healthy
+      programming:
+        condition: service_healthy
+      physics:
+        condition: service_healthy
+      english:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
