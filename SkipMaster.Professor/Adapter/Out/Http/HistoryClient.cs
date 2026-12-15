@@ -1,11 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Http.Json;
+using Microsoft.Extensions.Options;
 using SkipMaster.Professor.Contracts;
 using SkipMaster.Professor.Exceptions;
 
 namespace SkipMaster.Professor.Adapter.Out.Http;
 
-public sealed class HistoryClient(HttpClient client) : IHistoryClient
+public sealed class HistoryClient(HttpClient client, IOptions<JsonOptions> json) : IHistoryClient
 {
     public async Task<bool> WasAskedAsync(
         int sessionId,
@@ -37,7 +39,7 @@ public sealed class HistoryClient(HttpClient client) : IHistoryClient
         response.EnsureSuccessStatusCode();
 
         HistoryEntryResponse? entry = await response.Content
-            .ReadFromJsonAsync<HistoryEntryResponse>(JsonDefaults.Options, cancellationToken);
+            .ReadFromJsonAsync<HistoryEntryResponse>(json.Value.SerializerOptions, cancellationToken);
 
         return entry?.Asked
             ?? throw new HistoryTimeoutException(

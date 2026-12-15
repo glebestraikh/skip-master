@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -5,8 +6,6 @@ using Microsoft.Extensions.Hosting;
 using SkipMaster.Student.Adapter.In;
 using SkipMaster.Student.Adapter.Out.Http;
 using SkipMaster.Student.Adapter.Out.Repository;
-using SkipMaster.Student.Exceptions;
-using SkipMaster.Student.Ports;
 using SkipMaster.Student.Service;
 
 StudentOptions options;
@@ -43,73 +42,40 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder(
 
 string connection = builder.Configuration.GetConnectionString("Student")
     ?? throw new InvalidOperationException("Укажите ConnectionStrings__Student.");
-string[] teacherUrls = builder.Configuration.GetRequiredSection("TeacherUrls").Get<string[]>()!;
-builder.Services.AddDbContext<StudentDbContext>(db => db.UseNpgsql(connection));
+
+builder.Services.AddDbContext<StudentDbContext>(options => options.UseNpgsql(connection));
+
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<ISemesterRepository, EfSemesterRepository>();
-builder.Services.AddHttpClient("teacher", client => client.Timeout = TimeSpan.FromSeconds(30));
-builder.Services.AddScoped<ITeacherClient, HttpTeacherClient>();
-builder.Services.AddHostedService<KeyboardStopService>();
+builder.Services.AddSingleton(options);
+
+builder.Services.AddScoped<StudentService>();
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 builder.Services.AddScoped<ISkipStrategy, PredictionStrategy>();
-builder.Services.AddScoped<SemesterService>();
-builder.Services.AddScoped<StudentConsole>();
 
-using IHost host = builder.Build();
+builder.Services.AddHttpClient<ITeacherClient, TeacherClient>(client =>
+    client.Timeout = TimeSpan.FromSeconds(30));
 
-CancellationToken token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
-await host.StartAsync();
+builder.Services.AddHostedService<KeyboardStopService>();
+builder.Services.AddHostedService<StudentConsole>();
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+IHost app = builder.Build();
+
 try
 {
-    await using (AsyncServiceScope scope = host.Services.CreateAsyncScope())
+    await using (var scope = app.Services.CreateAsyncScope())
     {
-        StudentDbContext db = scope.ServiceProvider.GetRequiredService<StudentDbContext>();
-        await db.Database.EnsureCreatedAsync(token);
+        await scope.ServiceProvider.GetRequiredService<StudentDbContext>().Database.EnsureCreatedAsync();
     }
-
-    bool continuous = options.Mode == RunMode.Continuous;
-    if (continuous)
-    {
-        Console.WriteLine("Новый день каждые 5 секунд. Для выхода нажмите любую клавишу.");
-    }
-
-    do
-    {
-        await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
-        StudentConsole console = scope.ServiceProvider.GetRequiredService<StudentConsole>();
-        if (options.Mode == RunMode.List)
-        {
-            await console.PrintSessionsAsync(token);
-            return 0;
-        }
-
-        StudentRunResult? result = await console.RunSemesterAsync(options, teacherUrls, token);
-        if (result is null)
-        {
-            Console.Error.WriteLine("Семестр не найден или завершён. Посмотрите --list или начните новый с --new.");
-            return 1;
-        }
-
-        if (result.IsExpelled)
-        {
-            break;
-        }
-    }
-    while (continuous && !token.IsCancellationRequested);
-
-    return 0;
 }
-catch (OperationCanceledException) when (token.IsCancellationRequested)
+catch (Npgsql.NpgsqlException exception)
 {
-    Console.WriteLine("Выполнение остановлено.");
-    return 0;
-}
-catch (Exception exception) when (exception is HttpRequestException or SessionNotFoundException
-    or Npgsql.NpgsqlException or TaskCanceledException)
-{
-    Console.Error.WriteLine($"Ошибка: {exception.Message}");
+    app.Dispose();
+    Console.Error.WriteLine($"Ошибка подключения к БД: {exception.Message}");
     return 1;
 }
-finally
-{
-    await host.StopAsync();
-}
+
+await app.RunAsync();
+return Environment.ExitCode;
